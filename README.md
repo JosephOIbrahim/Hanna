@@ -1,202 +1,131 @@
-<h1 align="center">
-  <img src="assets/hanna-logo.jpg" alt="Hanna" width="600" />
-</h1>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/wordmark-dark.png">
+    <img src="assets/readme/wordmark-light.png" alt="HANNA" width="340">
+  </picture>
+</p>
 
-<p align="center"><em>Always-on AI producer for a creative portfolio. <strong>Surfaces decisions; does not make them.</strong></em></p>
+# An AI producer for your creative projects.
 
-Hanna is a producer-rhythm twin: it tracks what's in-flight, what's blocking, and what's approaching across an active portfolio of products. It runs on daily and weekly cadences (morning brief, midday check, evening capsule, Monday 30k, Friday harvest, monthly 50k), and coordinates multi-agent execution on-demand. **Family time is a structural constraint, not a setting.**
+Hanna tells you what's moving, what's stuck and what's next. **You make the decisions.**
 
-The architectural spec is [`HANNA_BLUEPRINT.md`](HANNA_BLUEPRINT.md). The inviolable rules — 33 inherited from [Harlo](https://github.com/JosephOIbrahim/Harlo) plus 4 producer-specific addenda — are in [`RULES.md`](RULES.md). Day-to-day conventions accrete in [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md).
+<br>
 
----
+<a href="#01-try-it"><img src="assets/readme/get-a-brief.svg" alt="Get a brief" height="64"></a>
 
-## How it relates to Harlo and Octavius
+<sub>v0.1.0, early build · Needs Python 3.12 or newer.</sub>
 
-Each substrate stays single-purpose. Hanna **reads** Harlo (cognitive-state truth) and **requests** Octavius (multi-agent execution). Hanna writes only to its own stage.
+<br>
+
+| Go to | When you want to |
+|:---|:---|
+| **[01 Try it](#01-try-it)** | Run your first brief |
+| **[02 How it works](#02-how-it-works)** | See how a day works |
+| **[03 Status](#03-status)** | Know what's built so far |
+| **[04 Reference](#04-reference)** | Read the rules and the license |
+
+<img src="assets/readme/section-1.svg" alt="Section 1 of 4" width="100%" height="80">
+
+## 01 Try it
+
+**1. Get the code**
+
+```bash
+git clone https://github.com/JosephOIbrahim/Hanna.git
+cd Hanna
+```
+
+There is nothing to install on Mac or Linux. On Windows, run `pip install tzdata`.
+
+<br>
+
+**2. Ask for a brief**
+
+```bash
+python3 -m scripts.first_hanna_brief
+```
+
+On Windows, use `python` in place of `python3`.
+
+Hanna prints a short brief and saves it in `data/hanna.sqlite`.
+
+<br>
+
+**Weekday hours only.** Outside 9 to 5 New York time, Monday to Friday, there is no brief. That's family time.
+
+**It works without [Harlo](https://github.com/JosephOIbrahim/Harlo).** The brief will say it can't see how you're doing. On Windows, connecting to Harlo doesn't work yet.
+
+<br>
+
+**3. Add your own projects**
+
+Each project is one small file in `data/products/`. Copy one and change it, then remove the four that came with Hanna.
+
+<img src="assets/readme/section-2.svg" alt="Section 2 of 4" width="100%" height="80">
+
+## 02 How it works
 
 ```mermaid
-flowchart LR
-    classDef primary  fill:#FF8C42,stroke:#000000,stroke-width:2px,color:#000000
-    classDef secondary fill:#FFD166,stroke:#000000,stroke-width:2px,color:#000000
-
-    Joe["Director<br/>(Joe)"]:::primary
-    Hanna["Hanna<br/>producer-rhythm twin"]:::primary
-    Harlo["Harlo<br/>cognitive-state twin"]:::secondary
-    Octavius["Octavius<br/>multi-agent execution"]:::secondary
-    Stage[("data/hanna.sqlite<br/>(SQLite tables per D008.2/3)")]:::secondary
-
-    Joe -->|"directs"| Hanna
-    Hanna -->|"read-only<br/>(state, prediction, burnout)"| Harlo
-    Hanna -->|"request-only<br/>(spawn · poll · harvest)"| Octavius
-    Hanna -->|"authors briefs,<br/>capsules, snapshots"| Stage
-    Harlo -.->|"cognitive state snapshot"| Hanna
-    Octavius -.->|"formation output"| Hanna
+flowchart TD
+    accTitle: How Hanna makes a brief
+    accDescr: You write project files. Hanna checks the time, reads your state from Harlo, ranks the projects and writes a brief. You decide what to do.
+    A["You keep<br/>project files"] --> B["Time of day<br/>checked"]
+    B --> C["Your state read<br/>from Harlo"]
+    C --> D["Projects ranked,<br/>brief written"]
+    D --> E["You decide"]
+    classDef default fill:#CFCFCF,stroke:#0A0A0A,stroke-width:1.5px,color:#0A0A0A
+    classDef software fill:#FF7759,stroke:#0A0A0A,stroke-width:2.5px,color:#0A0A0A
+    class B,C,D software
+    linkStyle default stroke:#808080,stroke-width:2px
 ```
 
-**Edges are one-way and contractual.** `src/harlo_bridge.py` exposes only `read_state`, `read_prediction`, `read_burnout_level`. `src/octavius_bridge.py` exposes only `spawn_formation`, `formation_status`, `formation_output`. Anything beyond these contracts is a rule violation (see [`RULES.md`](RULES.md) §35).
+<sub>Orange is Hanna. Gray is you.</sub>
 
----
+<br>
 
-## Producer phases
+| When | What you get |
+|:---|:---|
+| **Morning, midday, evening** | A brief, a check and a wrap-up |
+| **Monday and Friday** | A weekly review and a harvest |
+| **The 1st, if it is a weekday** | The wide view |
+| **Evenings and weekends** | Nothing, on purpose |
 
-Hanna's daily and weekly rhythm is a state machine. `compute_producer_phase` is the single source of truth — every MCP tool checks phase before executing.
+<br>
 
-```mermaid
-flowchart TB
-    classDef active   fill:#FF8C42,stroke:#000000,stroke-width:2px,color:#000000
-    classDef lockout  fill:#FFD166,stroke:#000000,stroke-width:2px,color:#000000
+Hanna reads from Harlo and never edits your memories. Harlo does log that Hanna asked.
 
-    L["FAMILY_LOCKOUT<br/>evenings + weekends"]:::lockout
-    M["MORNING<br/>brief"]:::active
-    D["MIDDAY<br/>check"]:::active
-    E["EVENING<br/>capsule"]:::active
-    WM["WEEKLY_MONDAY<br/>30k review"]:::active
-    WF["WEEKLY_FRIDAY<br/>harvest"]:::active
-    MO["MONTHLY<br/>50k review"]:::active
+<img src="assets/readme/section-3.svg" alt="Section 3 of 4" width="100%" height="80">
 
-    L  -->|"Mon–Fri 09:00 ET"| M
-    M  --> D
-    D  --> E
-    E  -->|"17:00 ET"| L
-    M  -.->|"first weekday"| WM
-    M  -.->|"last weekday"| WF
-    M  -.->|"first weekday of month"| MO
-    WM --> D
-    WF --> D
-    MO --> D
-```
+## 03 Status
 
-Phases outside Mon–Fri 09:00–17:00 ET resolve to `FAMILY_LOCKOUT`. Briefs and formation requests do not generate during lockout — they return a structured `LockoutResponse`, never an error.
+| Part | State |
+|:---|:---|
+| **Daily and weekly rhythm** | Works |
+| **Project files and ranked briefs** | Works |
+| **Reading your state from Harlo** | Works |
+| **Briefs on your calendar** | Next |
+| **Tools for Claude** | Planned |
+| **Handing work to [Octavius](https://github.com/JosephOIbrahim/Octavius)** | Planned |
 
----
+<br>
 
-## Family-first as architectural primitive
+You run Hanna by hand for now. The page in `web/templates/` is a design mockup, not live data.
 
-Family time is enforced at **two active layers** (Layer 2 — `HdProducer` delegate — was cut per [D008.1](docs/DECISIONS.md); layer numbering preserved for backward reference). Bypassing either layer fails CI.
+**[See the roadmap](docs/ROADMAP.md)** · **[Report a problem](https://github.com/JosephOIbrahim/Hanna/issues)**
 
-```mermaid
-flowchart LR
-    classDef gate   fill:#FFD166,stroke:#000000,stroke-width:2px,color:#000000
-    classDef block  fill:#FF8C42,stroke:#000000,stroke-width:2px,color:#000000
-    classDef cut    fill:#D2DACE,stroke:#000000,stroke-width:2px,color:#000000,stroke-dasharray:5 5
+<img src="assets/readme/section-4.svg" alt="Section 4 of 4" width="100%" height="80">
 
-    Call["MCP tool call<br/>e.g. hanna_morning_brief"]:::block
-    L1{"Layer 1<br/>compute_producer_phase"}:::gate
-    L2{"Layer 2<br/>HdProducer delegate<br/>(Cut per D008.1)"}:::cut
-    L3{"Layer 3<br/>per-tool lockout check"}:::gate
-    Stop["LockoutResponse<br/>well-defined no-op"]:::block
-    Out["brief · capsule · formation"]:::block
+## 04 Reference
 
-    Call --> L1
-    L1 -->|"FAMILY_LOCKOUT"| Stop
-    L1 -->|"active phase"| L3
-    L3 -->|"lockout"| Stop
-    L3 -->|"execute"| Out
-    L2 -.->|"collapsed into L3"| L3
-```
+| Page | What it holds |
+|:---|:---|
+| **[Full guide](docs/guide.md)** | Every diagram, build step and folder |
+| **[Rules](RULES.md)** | What Hanna may never do |
+| **[Blueprint](HANNA_BLUEPRINT.md)** | The full design |
+| **[Decisions](docs/DECISIONS.md)** | Why it works this way |
 
-Override exists for true exceptions — explicit `override_token`, HMAC-signed, single-use, TTL-bounded. It is a deliberate friction surface, not a flag. See [`RULES.md`](RULES.md) §34 for the full enforcement spec.
+<br>
 
----
+### License
 
-## Build lanes
-
-Hanna is built in lanes. Lanes may be parallelized across sessions after recon and scaffold complete. **Yellow = landed. Orange = in flight or scheduled.** Lane execution is governed by [`docs/ROADMAP.md`](docs/ROADMAP.md) §5; the [`/hanna-dispatch-next`](.claude/commands/hanna-dispatch-next.md) harness advances one lane per invocation. `delegate` and `stage` lanes are Cut per [D008](docs/DECISIONS.md) (delegate collapsed into `mcp_tools` layer 3; stage reduced to SQLite tables).
-
-```mermaid
-flowchart TB
-    classDef done   fill:#FFD166,stroke:#000000,stroke-width:2px,color:#000000
-    classDef next   fill:#FF8C42,stroke:#000000,stroke-width:2px,color:#000000
-
-    Recon["recon<br/>observation doc"]:::done
-    Rules["rules<br/>33 + 4 addenda"]:::done
-    UI["web<br/>Phase-1 design reference"]:::done
-    Comp["computations<br/>4 pure functions"]:::next
-    HB["harlo_bridge<br/>read-only MCP client"]:::next
-    OB["octavius_bridge<br/>subprocess + MCP-over-stdio"]:::next
-    MCPt["mcp_tools<br/>hanna_* surface<br/>(Rule 34 layer 3)"]:::next
-    Persist["persistence<br/>SQLite tables<br/>(replaces stage per D008.2/3)"]:::next
-    Channels["channels<br/>calendar.py (D006)"]:::next
-    Day0["day_zero<br/>scripts/first_hanna_brief.py"]:::next
-
-    Recon --> Rules
-    Recon --> UI
-    Rules --> Comp
-    Rules --> HB
-    Rules --> OB
-    Comp  --> Persist
-    Comp  --> MCPt
-    HB    --> MCPt
-    OB    --> MCPt
-    Comp  --> Channels
-    MCPt  --> Channels
-    Persist --> Day0
-    Channels --> Day0
-    UI    -.->|"design reference for"| Channels
-```
-
-**Day-zero deliverable:** `scripts/first_hanna_brief.py` boots Hanna, reads Joe's state from Harlo, computes producer phase, ranks brief priority across portfolio products, persists the brief to `data/hanna.sqlite` (per [D008.2/3](docs/DECISIONS.md), SQLite tables replace the cut USD stage), and returns the brief to stdout. *If that script runs, Hanna is real. The rest is iteration.*
-
----
-
-## Rules
-
-Hanna inherits Harlo's substrate verbatim, including the **33 inviolable rules** (biological constraints, elenchus constraints, inquiry safeguards, motor cortex constraints) and **8 inquiry safeguards**. Producer-specific addenda extend the set:
-
-- **Rule 34** — Family-first lockout at two active layers (Layer 2 Cut per [D008.1](docs/DECISIONS.md); see above).
-- **Rule 35** — Cross-substrate writes prohibited. Harlo edge is read-only; Octavius edge is request-only.
-- **Rule 36** — Surface, do not decide. Every output is framed as a surfaced decision.
-- **Rule 37** — Hard subject-matter prohibitions. See [`RULES.md`](RULES.md).
-
-Full text: [`RULES.md`](RULES.md). Compliance grep recipes ship at the bottom of that file.
-
----
-
-## Repository layout
-
-```
-HANNA_BLUEPRINT.md          architectural spec (v0.1.0-draft)
-RULES.md                    33 inviolable rules + 8 safeguards + 4 addenda
-CLAUDE.md                   project-local AI collaboration instructions
-NEXT.md                     end-of-day handoff for the next session
-NOTICE                      attribution to Harlo substrate
-LICENSE                     Apache 2.0
-docs/
-  CONVENTIONS.md            day-to-day conventions
-  SESSION_01_RECON.md       session 1 observation doc
-web/
-  templates/                Phase-1 design reference (HTML mockups)
-  README.md                 design system documentation
-bin/
-  hanna-brief.command       morning-brief launcher (Phase-1)
-```
-
----
-
-## Status
-
-The buildout is governed by [`docs/ROADMAP.md`](docs/ROADMAP.md) §5 — the lane-DAG status table that the [`/hanna-dispatch-next`](.claude/commands/hanna-dispatch-next.md) harness reads and updates atomically with each lane commit.
-
-| Lane | Status | Commit |
-|---|---|---|
-| L1 — D008 propagation | done | `ec6752a` |
-| L2 — Substrate hygiene | done | `2f44e52` |
-| L3a — Session 03 phase bodies | done | `04af5da` |
-| L3b — D005 bridge hardening | done | `06effc8` |
-| L4a — D007 product files + composer | done | `ecd465b` |
-| L4b — D006 calendar.py | queued (next — terminal lane of "Hanna is real") | — |
-| L5–L7 | queued downstream | — |
-
-Sessions 01 (recon), 01.5 (rules extraction + conventions), and 02 (substrate scaffold) shipped pre-buildout; their deliverables anchor the substrate. See [`NEXT.md`](NEXT.md) for the live session-state checkpoint.
-
----
-
-## License and attribution
-
-Apache 2.0. See [`LICENSE`](LICENSE).
-
-Hanna's substrate is cloned from [Harlo](https://github.com/JosephOIbrahim/Harlo). Cloned files carry an attribution trailer (`# Cloned from Harlo (github.com/JosephOIbrahim/Harlo). Specialized for Hanna.`) within the first 20 lines per [D003](docs/DECISIONS.md) + [D004](docs/DECISIONS.md). No per-file Apache header is added — Harlo originals carry zero per-file headers, and the clone inherits the absence; license coverage applies via the repo-root [`LICENSE`](LICENSE) (Apache 2.0) + [`NOTICE`](NOTICE) files. [`NOTICE`](NOTICE) credits Harlo as the substrate origin.
-
----
-
-*Hanna surfaces. The director directs.*
+[Apache 2.0](LICENSE). Hanna is built on [Harlo](https://github.com/JosephOIbrahim/Harlo). See the [notice](NOTICE) for credit.
