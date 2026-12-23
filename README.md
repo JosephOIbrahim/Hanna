@@ -42,8 +42,10 @@ There is nothing to install on Mac or Linux. On Windows, run `pip install tzdata
 **2. Ask for a brief**
 
 ```bash
-python -m scripts.first_hanna_brief
+python3 -m scripts.first_hanna_brief
 ```
+
+On Windows, use `python` in place of `python3`.
 
 Hanna prints a short brief and saves it in `data/hanna.sqlite`.
 
@@ -51,13 +53,13 @@ Hanna prints a short brief and saves it in `data/hanna.sqlite`.
 
 **Weekday hours only.** Outside 9 to 5 New York time, Monday to Friday, there is no brief. That's family time.
 
-**It works without [Harlo](https://github.com/JosephOIbrahim/Harlo).** The brief will say it can't see how you're doing.
+**It works without [Harlo](https://github.com/JosephOIbrahim/Harlo).** The brief will say it can't see how you're doing. On Windows, connecting to Harlo doesn't work yet.
 
 <br>
 
 **3. Add your own projects**
 
-Each project is one small file in `data/products/`. Copy one and change it.
+Each project is one small file in `data/products/`. Copy one and change it, then remove the four that came with Hanna.
 
 <img src="assets/readme/section-2.svg" alt="Section 2 of 4" width="100%" height="80">
 
@@ -85,12 +87,12 @@ flowchart TD
 |:---|:---|
 | **Morning, midday, evening** | A brief, a check and a wrap-up |
 | **Monday and Friday** | A weekly review and a harvest |
-| **First weekday of the month** | The wide view |
+| **The 1st, if it is a weekday** | The wide view |
 | **Evenings and weekends** | Nothing, on purpose |
 
 <br>
 
-Hanna can read from Harlo but never writes to it.
+Hanna reads from Harlo and never edits your memories. Harlo does log that Hanna asked.
 
 <img src="assets/readme/section-3.svg" alt="Section 3 of 4" width="100%" height="80">
 
